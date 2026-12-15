@@ -1,0 +1,46 @@
+# 本机配置与凭据
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.key
+*.pem
+*.pfx
+*.token
+# Python 与编辑器
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# 模型、依赖和数据库
+.models/
+.cache/
+wheels/
+*.safetensors
+*.bin
+*.pt
+*.onnx
+pgdata*/
+postgres_data/
+docker-data/
+data/
+*.dump
+*.bak
+*.tar
+*.log
+*.zip
+# 个人材料经辅助通道交
+/received/
+/outputs/
+/backups/
+/deliverables/
+/module_F/results/
+uploads/

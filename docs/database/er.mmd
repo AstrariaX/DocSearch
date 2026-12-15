@@ -1,0 +1,43 @@
+erDiagram
+    categories |o--o{ documents : classifies
+    categories |o--o{ search_history : filters
+    documents ||--o{ document_chunks : contains
+    documents ||--o{ document_tags : assigned
+    tags ||--o{ document_tags : labels
+    categories {
+        bigint id PK
+        varchar name UK
+    }
+    documents {
+        bigint id PK
+        varchar filename
+        varchar title
+        bigint category_id FK
+        bytea file_bytes
+        bytea sha256 UK
+        timestamptz created_at
+    }
+    document_chunks {
+        bigint id PK
+        bigint document_id FK "与 chunk_index 联合唯一"
+        int chunk_index
+        int page_no
+        text content
+        vector embedding "512"
+    }
+    tags {
+        bigint id PK
+        varchar name UK
+    }
+    document_tags {
+        bigint document_id PK,FK
+        bigint tag_id PK,FK
+    }
+    search_history {
+        bigint id PK
+        varchar query
+        varchar mode
+        bigint category_id FK
+        int result_count
+        timestamptz searched_at
+    }

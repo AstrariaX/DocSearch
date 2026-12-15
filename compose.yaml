@@ -1,0 +1,19 @@
+name: docsearch_course_v1
+services:
+  db:
+    image: agnohq/pgvector:18@sha256:e502d095cfb097bc6a4ac8b4bf12224d64c0a0d79fc2fe2b691a268ea2452681
+    environment:
+      POSTGRES_USER: ${DB_USER:-docsearch}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请先执行 setup 生成本地密码}
+      POSTGRES_DB: ${DB_NAME:-docsearch}
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - pgdata18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+volumes:
+  pgdata18:

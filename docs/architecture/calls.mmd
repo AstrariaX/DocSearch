@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant UI as Streamlit
+    participant API as FastAPI
+    participant B as B 文档服务
+    participant C as C 处理服务
+    participant D as D 检索服务
+    participant E as E 历史统计
+    participant DB as 各模块仓储与 PostgreSQL
+    UI->>API: GET /api/categories
+    API->>B: list_categories
+    B->>DB: SELECT id,name ORDER BY id
+    DB-->>B: 分类行
+    B-->>API: Label 数组
+    API-->>UI: JSON
+    Note over UI,DB: 以下为待交付的目标流程
+    UI->>API: POST /api/documents multipart
+    API->>B: upload_document
+    B->>C: prepare_chunks 事务外处理
+    B->>DB: 同一事务写入文档及标签
+    B->>C: insert_chunks 同一连接
+    C->>DB: 批量写入
+    B->>DB: 成功提交或异常回滚
+    UI->>API: POST /api/search/semantic
+    API->>D: semantic_search
+    D->>C: embed_query
+    D->>DB: 余弦 Top-K
+    D->>E: record_search 独立事务
+    E->>DB: 写历史，失败不阻塞检索
+    D-->>API: Hit 列表
+    API-->>UI: JSON
+    UI->>API: GET /api/statistics
+    API->>E: get_dashboard_statistics
+    E->>DB: 聚合查询

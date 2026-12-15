@@ -1,0 +1,16 @@
+flowchart LR
+    U[浏览器] --> S[Streamlit 8501]
+    S --> V[B 文档 / D 检索 / E 统计]
+    V --> H[frontend.api_client]
+    H -->|HTTP JSON 或 multipart| API[FastAPI 8000]
+    subgraph server[后端模块化单体]
+        API --> CT[Controller 控制层]
+        CT --> SV[Service 服务层与事务]
+        CT -.验证.-> SC[Schema / contracts 实体层]
+        SV -.共享实体.-> SC
+        SV --> RP[Repository 数据访问层]
+        RP --> DB[psycopg 3 参数绑定]
+    end
+    DB --> PG[(PostgreSQL 18 + pgvector)]
+    F[F 实验与测试] -->|独立测试库| T[(独立 PostgreSQL 测试库)]
+    F -->|HTTP 集成测试| API
