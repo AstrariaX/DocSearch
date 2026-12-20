@@ -27,10 +27,11 @@ def insert_document(conn: Connection, file_bytes: bytes, filename: str,
 def insert_document_tags(conn: Connection, document_id: int,
                          tag_ids: tuple[int, ...]) -> None:
     if tag_ids:
-        conn.executemany(
-            "INSERT INTO document_tags (document_id, tag_id) VALUES (%s, %s)",
-            ((document_id, tag_id) for tag_id in tag_ids),
-        )
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO document_tags (document_id, tag_id) VALUES (%s, %s)",
+                ((document_id, tag_id) for tag_id in tag_ids),
+            )
 
 
 _DOCUMENT_SELECT = """SELECT d.id, d.filename, d.title, d.category_id,

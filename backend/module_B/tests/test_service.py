@@ -6,10 +6,37 @@ from backend.db.connection import connect
 from backend.module_B import service
 from mocks import c
 
+
 @pytest.fixture
 def test_doubles(monkeypatch):
     monkeypatch.setattr(service.chunk_service, "prepare_chunks", c.prepare_chunks)
     monkeypatch.setattr(service.chunk_service, "insert_chunks", c.insert_chunks)
+
+
+def test_document_tag_insert_uses_psycopg_cursor_executemany():
+    calls = []
+
+    class Cursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, error_type, error, traceback):
+            return False
+
+        def executemany(self, query, params):
+            calls.append((query, list(params)))
+
+    class Connection:
+        def cursor(self):
+            return Cursor()
+
+    service.repository.insert_document_tags(Connection(), 41, (3, 8))
+    assert calls == [
+        (
+            "INSERT INTO document_tags (document_id, tag_id) VALUES (%s, %s)",
+            [(41, 3), (41, 8)],
+        )
+    ]
 
 
 def _file_bytes() -> bytes:
