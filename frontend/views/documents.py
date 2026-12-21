@@ -6,6 +6,11 @@ from frontend.api_client import ApiError, request, upload
 PAGE_SIZE = 20
 
 
+def _notify(message: str) -> None:
+    # 提交后会立即重绘，将成功提示保留到下一次渲染。
+    st.session_state["document_notice"] = message
+
+
 def _call(action, error_context: str):
     try:
         return True, action()
@@ -58,7 +63,7 @@ def _upload_panel(categories: list[dict], tags: list[dict]) -> None:
             "上传文档",
         )
         if succeeded:
-            st.success(f"上传成功，文档编号为 {result['id']}")
+            _notify(f"上传成功，文档编号为 {result['id']}")
             st.rerun()
 
 
@@ -89,7 +94,7 @@ def _document_panel(categories: list[dict], tags: list[dict]) -> None:
             for item in documents
         ],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     selected_id = st.selectbox(
@@ -133,7 +138,7 @@ def _document_panel(categories: list[dict], tags: list[dict]) -> None:
             "更新文档",
         )
         if succeeded:
-            st.success("文档信息已更新")
+            _notify("文档信息已更新")
             st.rerun()
 
     with st.form(f"document_delete_{selected_id}"):
@@ -147,7 +152,7 @@ def _document_panel(categories: list[dict], tags: list[dict]) -> None:
             lambda: request("DELETE", f"documents/{selected_id}"), "删除文档"
         )
         if succeeded:
-            st.success("文档及其分块和标签关联已删除")
+            _notify("文档及其分块和标签关联已删除")
             st.rerun()
 
 
@@ -162,7 +167,7 @@ def _dictionary_panel(path: str, label: str, maximum: int,
             lambda: request("POST", path, json={"name": name}), f"创建{label}"
         )
         if succeeded:
-            st.success(f"{label}已创建，编号为 {result['id']}")
+            _notify(f"{label}已创建，编号为 {result['id']}")
             st.rerun()
 
     if not items:
@@ -184,7 +189,7 @@ def _dictionary_panel(path: str, label: str, maximum: int,
                     f"修改{label}",
                 )
                 if succeeded:
-                    st.success(f"{label}名称已更新")
+                    _notify(f"{label}名称已更新")
                     st.rerun()
 
             with st.form(f"delete_{path}_{item['id']}"):
@@ -201,14 +206,16 @@ def _dictionary_panel(path: str, label: str, maximum: int,
                 )
                 if succeeded:
                     if path == "categories":
-                        st.success("分类已删除，原文档已变为未分类")
+                        _notify("分类已删除，原文档已变为未分类")
                     else:
-                        st.success("标签及其文档关联已删除")
+                        _notify("标签及其文档关联已删除")
                     st.rerun()
 
 
 def render() -> None:
-    st.title("文档管理")
+    notice = st.session_state.pop("document_notice", None)
+    if notice:
+        st.success(notice)
     categories = _load_labels("categories", "分类")
     tags = _load_labels("tags", "标签")
 

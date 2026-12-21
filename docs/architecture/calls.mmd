@@ -12,7 +12,7 @@ sequenceDiagram
     DB-->>B: 分类行
     B-->>API: Label 数组
     API-->>UI: JSON
-    Note over UI,DB: 以下为待交付的目标流程
+    Note over UI,DB: 以下为真实上传与检索流程
     UI->>API: POST /api/documents multipart
     API->>B: upload_document
     B->>C: prepare_chunks 事务外处理

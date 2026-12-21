@@ -1,4 +1,4 @@
-# A · 第一阶段开发日志
+# A · 开发日志
 
 ## 2026-12-15 · v1.0 / 契约 1.0
 
@@ -19,3 +19,11 @@
 - 项目内安装新依赖，pip check 正常。本机已有环境和镜像下复跑 setup.bat 成功，PostgreSQL 18.1 / pgvector 0.8.1 两库各六表。离线 BGE CPU 复测 512 维。start.bat --check 成功，前端客户端真实 HTTP 请求健康与分类，/docs 和 /openapi.json 均 200，Streamlit 8501 健康。AppTest 连接 8000 测试库读出两个预置分类，独立 8001 mock 读出一个分类；未交付文档接口 501。
 - python -m pytest --db -q 实测 63 通过、3 跳过。跳过为真实编码服务、跨模块业务链和 F 数据生成器。第三方 Starlette TestClient 使用 AnyIO 旧别名的一条弃用提示不影响运行。测试没有替代完整成员验收。
 - Git 正式协作，A 维护 main，member-B 至 member-F 从同一真实基线开始。个人贡献必须由本人后续实际提交证明。个人报告、实验、整组 PPT、成员测试和最终整合未完成。首次发布状态另见组长操作指南和检查表。
+
+## 2026-12-21 · v2.0 分支整合与验收
+
+- 从 918cfc7 创建本地整合分支。先备份 Git bundle、源码 ZIP 和 PostgreSQL dump，分别检查分支差异与 SQL，再依次合并 C、B、E、D、F。成员六次原始提交和五次合并见[整合验收记录](docs/整合验收.md)。未改数据库结构及契约版本。
+- A 补充 PDF 上传、重复校验、页码与向量、双检索、修改和删除的 HTTP 回归。修正文档管理重复标题和刷新后丢失成功提示，更新页面宽度参数、架构图和测试说明。
+- 固定样本与真实编码对验收环境要求不同。新增 python -m scripts.verify，分别使用 docsearch_merge_test 与 docsearch_accept_test，后者检查文档为空。沙箱直连本机数据库曾超时，获准访问本机后复跑成功。最终两组各通过 149、5 项，均有同一处第三方 AnyIO 弃用提示，无跳过。另以本机临时 API 与 Streamlit AppTest 验证三个页面、双检索重绘和 API 重启后读回 TXT。
+- 在 docsearch_perf_test 和 docsearch_eval_test 复跑 F 的两组实验。10,000 篇文档、1% 选择率时，分类查询五轮中位数为 0.365 ms 与 0.065 ms。核对 48 条检索结果，详见验收记录。原始结果只保留在本机。
+- 上述结论仅覆盖本机代码整合与实验。未验收所有组员的个人报告、小组 PPT、新机安装或现场演练。

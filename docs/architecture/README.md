@@ -1,6 +1,6 @@
 # 架构与调用关系
 
-以 GET /api/categories 为实证。frontend/views/documents.py 经 api_client 调用 backend/main.py 注册的 B 路由，controller 做 HTTP 适配，service 拥有连接上下文，repository 显示参数化查询边界，contracts.Label 由响应模型序列化。backend/config.py 与 backend/db 只对后端和维护脚本开放。实体层横跨控制层与服务层。C 仅作为内部服务，F 独立运行。业务写入与检索仍待成员接入。
+以 GET /api/categories 为实证。frontend/views/documents.py 经 api_client 调用 backend/main.py 注册的 B 路由，controller 做 HTTP 适配，service 拥有连接上下文，repository 显示参数化查询边界，contracts.Label 由响应模型序列化。backend/config.py 与 backend/db 只对后端和维护脚本开放。实体层横跨控制层与服务层。C 仅作为内部服务，F 独立运行。文档写入、解析、检索、统计均通过同一后端进程协作。
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ sequenceDiagram
     DB-->>B: 分类行
     B-->>API: Label 数组
     API-->>UI: JSON
-    Note over UI,DB: 以下为待交付的目标流程
+    Note over UI,DB: 以下为真实上传与检索流程
     UI->>API: POST /api/documents multipart
     API->>B: upload_document
     B->>C: prepare_chunks 事务外处理

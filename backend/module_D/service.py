@@ -1,4 +1,4 @@
-"""D 模块服务层：参数校验、调用向量编码、组织只读查询并异步容错记录搜索历史。"""
+"""D 模块服务层：参数校验、调用向量编码、组织只读查询并独立容错记录搜索历史。"""
 import logging
 
 from backend.db.connection import connect
@@ -64,4 +64,3 @@ def semantic_search(query: str, category_id: int | None = None, limit: int = 5) 
             hits = repository.semantic(conn, query_vector, cat_id, top_k)
     _record_history_safely(cleaned, "semantic", len(hits), history_category_id)
     return hits
-

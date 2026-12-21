@@ -56,12 +56,12 @@ def render() -> None:
     with left:
         st.subheader("按分类统计")
         st.bar_chart(stats["by_category"])
-        st.dataframe(_metric_maps(stats["by_category"]), hide_index=True, use_container_width=True)
+        st.dataframe(_metric_maps(stats["by_category"]), hide_index=True, width="stretch")
     with right:
         st.subheader("按标签统计")
         if stats["by_tag"]:
             st.bar_chart(stats["by_tag"])
-            st.dataframe(_metric_maps(stats["by_tag"]), hide_index=True, use_container_width=True)
+            st.dataframe(_metric_maps(stats["by_tag"]), hide_index=True, width="stretch")
         else:
             st.info("当前还没有标签。")
 
@@ -100,4 +100,4 @@ def render() -> None:
             "返回块数": item["result_count"],
             "检索时间": _shanghai(item["searched_at"]),
         })
-    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.dataframe(rows, hide_index=True, width="stretch")

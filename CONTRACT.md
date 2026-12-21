@@ -6,7 +6,7 @@
 
 前端进程只导入 frontend 内的代码和通用库，经 frontend.api_client.request(method, path, **kwargs) 调用 HTTP。path 不含 /api，客户端返回 data，失败抛 ApiError，status=0 表示连接或解析错误。服务默认 http://127.0.0.1:8000 ，Swagger 在 /docs，机器契约在 /openapi.json，包内快照 docs/openapi.json。A 统一维护模型与路由，修改契约需同步签名、快照、测试与版本。后端内部使用下文 Python 函数。
 
-除上传外，请求体为 UTF-8 JSON；响应统一 JSON。URL 前缀 /api。ID 是正整数，路径参数 {id} 按 openapi.json 具体命名。成功 200，创建 201。下表为成功时 data，除 health 和 categories 的 GET 已接真实库，其余是控制层骨架，服务未完成时返回 501。
+除上传外，请求体为 UTF-8 JSON；响应统一 JSON。URL 前缀 /api。ID 是正整数，路径参数 {id} 按 openapi.json 具体命名。成功 200，创建 201。下表为成功时 data，全部 18 个操作已接入真实服务，501 仅保留为未实现入口的错误映射。
 
 |方法与相对路径|参数或请求体|data|
 |---|---|---|

@@ -113,4 +113,3 @@ def render() -> None:
     else:
         sem_hits, sem_err = last["semantic"]
         _render_hits("语义检索 Top-K（1 - 余弦距离）", sem_hits, sem_err, is_semantic=True)
-

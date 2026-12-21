@@ -1,4 +1,4 @@
-"""交付后显式启用，保留失败，不自动退回模拟。"""
+"""使用独立验收库显式启用，保留失败，不自动退回模拟。"""
 from uuid import uuid4
 import pytest
 from contracts import Chunk, Hit, Dashboard, Document

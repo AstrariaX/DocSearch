@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0.."
 set "PYTHONUTF8=1"
-echo 执行基础、模拟及独立测试库用例。正式验收需另加 --formal
+echo 执行基础、模拟及独立测试库用例。真实验收另用 python -m scripts.verify
 ".venv\Scripts\python.exe" -m pytest -q --db || goto fail
 echo 已完成
 pause

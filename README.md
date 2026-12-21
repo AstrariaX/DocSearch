@@ -1,19 +1,23 @@
-# DocSearch v2.0 · 基于 PostgreSQL 的智能文档管理与语义检索系统设计与实现
+# DocSearch · 基于 PostgreSQL 的智能文档管理与语义检索系统设计与实现
 
 六人、七天的数据库课程项目。先读 AGENTS.md、本文、CONTRACT.md、contracts.py、tasks/X.md。正式协作请先照 GIT_GUIDE.md 克隆仓库并切换本人分支。GIT_AI.md 可交给 AI。ZIP 为辅助备份。命令在 DocSearch 根目录运行。
 
 ## 当前范围
 
+[五个分支的合并记录、验收结果与实验数据](docs/整合验收.md)
+
 Streamlit → HTTP → FastAPI → 业务服务与仓储 → PostgreSQL 18 + pgvector。架构和模块时序见 [图解](docs/architecture/README.md)，ER 和字典见 docs/database。前端只读 DOCSEARCH_API_URL，不加载后端配置。后端是一个分模块、分层的 Python 进程。
 
-A 已实现健康检查和真实分类读取示范。三个页面明确标出开发状态。其余 API 已注册并校验输入，未完成的服务返回 501。正式上传、编码、检索、统计、实验和最终演示待 B–F 交付。看到空分类或开发中提示是正常现象。
+已整合 B–F 模块，沿用 v2.0 契约。三个页面分别支持统计与历史、文档及分类标签管理、关键词与语义检索。主库首次启动为空，先创建分类和标签，上传 fixtures/index.pdf 和 fixtures/database.txt，再试「事务」和「Cosine」。PDF 按实际页码显示，TXT 按分块序号定位。双检索对照会各记一次历史。相同文件内容不重复保存。
+
+**完整演示需要本机模型。** 先运行 setup.bat，再运行 model.bat 验证 CPU 模型，最后启动 start.bat。浏览已有数据、关键词检索和统计可不加载模型。种子库中的固定向量不能用于演示语义效果。
 
 ## Windows 11 快速启动
 
 1. 安装 64 位 Python 3.11、Docker Desktop（Linux 容器）和 Git。打开 Docker Desktop。每人独立配置，原 v1 本机主目录可继续用原 .venv、.env 和数据卷，无需重置。
 2. 双击 scripts/setup.bat。新机器会创建 .venv、安装基础依赖、首次生成随机 .env 密码、启动数据库、初始化主库并为测试库载入样本。空目录由 scripts.folders 补齐。
-3. 双击 scripts/test.bat，正式验收阶段前 3 个用例应跳过。双击 scripts/start.bat 启动数据库和两个应用。浏览器访问 [前端](http://127.0.0.1:8501)、[后端健康](http://127.0.0.1:8000/api/health) 和 [Swagger](http://127.0.0.1:8000/docs)。Ctrl+C 停止本次前后台进程。docker compose stop db 可单独停库。命令行 scripts\start.bat --check 为短暂启动检查，检查后自动停两个应用。
-4. C 及正式联调另运行 scripts/model.bat。其他人先用模拟或样本独立开发。普通命令行先激活 .venv，PowerShell 可直接用 .\.venv\Scripts\python.exe 代替 python，无需调整系统策略。
+3. 双击 scripts/test.bat，常规测试会跳过 formal 组；下方的分库验收命令另跑这些用例。双击 scripts/start.bat 启动数据库和两个应用。浏览器访问 [前端](http://127.0.0.1:8501)、[后端健康](http://127.0.0.1:8000/api/health) 和 [Swagger](http://127.0.0.1:8000/docs)。Ctrl+C 停止本次前后台进程。docker compose stop db 可单独停库。命令行 scripts\start.bat --check 为短暂启动检查，检查后自动停两个应用。
+4. 上传与语义搜索需要 scripts/model.bat 完成模型准备。普通命令行先激活 .venv，PowerShell 可直接用 .\.venv\Scripts\python.exe 代替 python，无需调整系统策略。
 
 ## 手动安装与独立启动
 
@@ -38,7 +42,7 @@ python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port
 
 Swagger 的 Try it out 会实际调用当前库。要看测试分类，在启动后端前于 PowerShell 当前窗口设 $env:DOCSEARCH_TEST="1"，结束后关闭该窗口。前端无数据库时运行另一个独立进程 python -m uvicorn mocks.http:app --port 8001，再用前端窗口设置 $env:DOCSEARCH_API_URL="http://127.0.0.1:8001" 后单独启 Streamlit。它显示模拟提示，写操作不保存。避免与正式服务混用。
 
-仅基础测试运行 python -m pytest tests -q，不需数据库。启用 --db 前确保已建测试库并载入种子。根 conftest 强制 pytest 使用测试库。个人测试例如 python -m pytest backend/module_B --db -q，骨架不包含个人测试。F 使用单独的 docsearch_perf_test。不要把随机向量或固定基向量用于正式语义检索。
+仅基础测试运行 python -m pytest tests -q，不需数据库。启用 --db 前确保已建测试库并载入种子。根 conftest 强制 pytest 使用测试库。个人测试例如 python -m pytest backend/module_B --db -q。F 使用单独的 docsearch_perf_test。不要把随机向量或固定基向量用于正式语义检索。
 
 ## 配置与排障
 
@@ -80,6 +84,28 @@ python scripts/integrate.py --rollback B_备份时间编号
 
 写入需再输入 B:v02；回滚使用日志给出的完整备份编号并输入 RESTORE。每次仅一个包，备份所有受影响文件到 backups，未列出的旧文件保留，需手动核对过期辅助文件。失败尝试自动恢复，新增文件移至备份的 withdrawn。回滚按整合逆序执行；若本地另有修改，先人工比对 journal.json 与 before，避免覆盖。代码落 backend/module_X、本人 frontend/views 页面或 module_F，报告/PPT 和截图统一归档至 deliverables/X；日志在 outputs/integration.log。不安装依赖、不执行来包。经人工审核后再手动测试。实际提交规则以 AGENTS.md 与各任务书为准。
 
-## 联调后单独做真实验收
+## 分库验收
 
-先跑完普通 --db，再在新终端将 TEST_DB_NAME 设为独立的新库 docsearch_accept_test，运行 python -m backend.db.init --test（不要加 --seed），再运行 python -m pytest tests/test_formal.py --formal -q。不要用这套空白库运行要求 seed 的 tests/test_database.py。关闭该终端后恢复默认测试库。模块未交付时请保留跳过状态。
+在项目根目录使用 .venv 的 python。先确认本地 512 维模型就绪，Docker 数据库可用。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.verify
+```
+
+命令自动创建缺失的 docsearch_merge_test 并加载固定样本，执行非 formal 测试，随后在 docsearch_accept_test 单独执行全部 formal 测试。后者需为空文档库，禁止 --seed。不会重置现有库。仅复测真实流程可加 --formal-only。请勿仅运行 pytest --formal 混合两套数据要求。真实测试会写入少量检索历史。
+
+## F 的可复现实验
+
+在单独的 PowerShell 窗口运行。使用专用空文档库，不加 --seed。先另存已有 module_F/results，以免覆盖上次同名实验输出。新运行的结果只留在本机。
+
+```powershell
+$env:DOCSEARCH_TEST='1'
+$env:TEST_DB_NAME='docsearch_perf_test'
+.\.venv\Scripts\python.exe -m backend.db.init --test
+.\.venv\Scripts\python.exe -m module_F.benchmark --count 10000 --seed 42
+$env:TEST_DB_NAME='docsearch_eval_test'
+.\.venv\Scripts\python.exe -m backend.db.init --test
+.\.venv\Scripts\python.exe -m module_F.evaluate_search
+```
+
+性能数据在事务中回滚，效果评估只清理本次上传的语料并保留测试历史。关闭该终端可恢复默认配置。最终说明需标明样本规模与局限，不能把小样本效果推广到其他语料。

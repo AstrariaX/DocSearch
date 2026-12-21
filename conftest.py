@@ -14,6 +14,6 @@ def pytest_collection_modifyitems(config, items):
         return
     for item in items:
         if "formal" in item.keywords:
-            item.add_marker(pytest.mark.skip(reason="待正式模块完成后加 --formal"))
+            item.add_marker(pytest.mark.skip(reason="真实验收请用 python -m scripts.verify --formal-only"))
         elif "db" in item.keywords and not config.getoption("--db"):
             item.add_marker(pytest.mark.skip(reason="初始化独立测试库后加 --db"))

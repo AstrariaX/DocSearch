@@ -87,4 +87,3 @@ def semantic(conn: Connection, vector: list[float], category_id: int | None, lim
         )
         for doc_id, filename, title, chunk_index, page_no, content, similarity in rows
     ]
-
