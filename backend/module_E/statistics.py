@@ -1,5 +1,8 @@
-from contracts import PendingModule, Dashboard
+from backend.db.connection import connect
+from contracts import Dashboard
+from . import repository
 
 
 def get_dashboard_statistics() -> Dashboard:
-    raise PendingModule("backend.module_E.statistics.get_dashboard_statistics 尚待 E 实现")
+    with connect() as conn:
+        return repository.statistics(conn)
