@@ -1,0 +1,65 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DocSearch  ·  文档检索" Width="1120" Height="754" MinWidth="850" MinHeight="570" WindowStartupLocation="CenterScreen"
+ FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#1A3246" Background="#F4F7FA" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="White"/>
+   <Setter Property="Foreground" Value="#193A52"/><Setter Property="Padding" Value="15,9"/>
+   <Setter Property="BorderBrush" Value="#DAE3EB"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="surface" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#28B9A8"/><Setter TargetName="surface" Property="Opacity" Value="0.84"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Opacity" Value="0.63"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="surface" Property="Opacity" Value="0.5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Padding" Value="10,9"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="BorderBrush" Value="#CBD9E3"/><Setter Property="Foreground" Value="#153750"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border x:Name="tb" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="7">
+     <ScrollViewer x:Name="PART_ContentHost"/>
+    </Border>
+    <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="tb" Property="BorderBrush" Value="#089F89"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox"><Setter Property="Padding" Value="9,7"/><Setter Property="MinHeight" Value="36"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+ </Window.Resources>
+ <Grid Background="#F4F7FA">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="198"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <DockPanel Background="#112F48">
+   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,30,0,42">
+    <Canvas Width="36" Height="34">
+     <Path Fill="#F5FFFF" Data="M1 1 H16 L23 8 V29 H1 Z"/>
+     <Path Stroke="#112F48" StrokeThickness="2" Data="M5 9 H15 M5 14 H12"/>
+     <Ellipse Canvas.Left="14" Canvas.Top="14" Width="15" Height="15" Stroke="#53DFC3" StrokeThickness="3" Fill="#112F48"/>
+     <Line X1="26" Y1="26" X2="32" Y2="32" Stroke="#53DFC3" StrokeThickness="3"/>
+    </Canvas>
+    <TextBlock Text="DocSearch" VerticalAlignment="Center" FontFamily="Segoe UI" Foreground="White" FontSize="21" FontWeight="SemiBold" Margin="5,0,0,0"/>
+   </StackPanel>
+   <StackPanel DockPanel.Dock="Bottom" Margin="24,0,16,25">
+    <TextBlock Name="Connection" Foreground="#71DFCA" FontSize="13" Text="●  正在连接"/>
+    <TextBlock Foreground="#A2B6C6" Margin="0,9,0,0" FontSize="12" Text="本机文档库   /   v2.1 beta 1"/>
+   </StackPanel>
+   <StackPanel Name="Side" Margin="13,0"/>
+  </DockPanel>
+  <DockPanel Grid.Column="1" Margin="30,26,26,18">
+   <DockPanel DockPanel.Dock="Top" Margin="0,0,6,17">
+    <StackPanel Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal"/>
+    <TextBlock Name="Heading" Text="欢迎使用 DocSearch" FontWeight="Bold" FontSize="25" VerticalAlignment="Center"/>
+   </DockPanel>
+   <StackPanel DockPanel.Dock="Bottom">
+    <ProgressBar Name="Busy" IsIndeterminate="True" Foreground="#079C8C" Height="3" Visibility="Hidden"/>
+    <TextBlock Name="Status" Foreground="#526B7E" FontSize="13" Margin="0,9,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+   <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Name="Body" Margin="0,0,6,12"/>
+   </ScrollViewer>
+  </DockPanel>
+ </Grid>
+</Window>

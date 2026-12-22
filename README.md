@@ -1,5 +1,13 @@
 # DocSearch · 基于 PostgreSQL 的智能文档管理与语义检索系统设计与实现
 
+## 组员试用 Windows 桌面版
+
+[下载 v2.1.0-beta.1 测试包](https://github.com/AstrariaX/DocSearch/releases/tag/v2.1.0-beta.1) · [使用方法与测试清单](desktop/README.md)
+
+安装并启动 Docker Desktop（Linux 容器），从 Assets 下载 win-x64.zip，完整解压后双击 DocSearch.exe。内含 Python、本地模型和两个测试样例。首次运行需联网拉取数据库镜像。本版使用独立数据库，保留原有网页版和开发环境。
+
+## 源码开发
+
 六人、七天的数据库课程项目。先读 AGENTS.md、本文、CONTRACT.md、contracts.py、tasks/X.md。正式协作请先照 GIT_GUIDE.md 克隆仓库并切换本人分支。GIT_AI.md 可交给 AI。ZIP 为辅助备份。命令在 DocSearch 根目录运行。
 
 ## 当前范围
